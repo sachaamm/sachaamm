@@ -143,10 +143,15 @@ def month_label(key):
 # ================================================================= carte 1
 def card_overview(th):
     W, H = 840, 330
+    # Le compteur annonce les depots possedes, pas les depots scannes : c'est
+    # le chiffre que GitHub affiche sur le profil, et donc le seul qu'un
+    # lecteur puisse recouper. Les depots ou je ne suis que contributeur
+    # restent dans les stats de commits et de lignes, ou ils ont leur place.
     o = frame(W, H, th, "GitHub at a glance",
-              f"{T['repos']} repositories · {T['public']} public · {T['private']} private"
+              f"{T['owned']} repositories · {T['owned_public']} public"
+              f" · {T['owned_private']} private"
               f" · {A['years_on_github']} years of history")
-    kpis = [(nfmt(T["repos"]), "repositories"),
+    kpis = [(nfmt(T["owned"]), "repositories"),
             (nfmt(T["my_commits"]), "commits authored"),
             (str(A["years_on_github"]), "years active"),
             (f"{loc_written/1e6:.1f}M", "lines of code*"),

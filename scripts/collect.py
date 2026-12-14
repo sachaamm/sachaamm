@@ -345,6 +345,12 @@ def main():
         cpath = "/repos/%s/commits" % full
         entry["my_commits"] = gh.count_via_link(cpath, {"author": login})
 
+        # --- pull requests ------------------------------------------------
+        # Toutes les PR du depot, ouvertes et fermees, en un seul appel grace
+        # au header Link. Sur mes propres depots, ce sont les miennes.
+        entry["pull_requests"] = gh.count_via_link("/repos/%s/pulls" % full,
+                                                   {"state": "all"})
+
         dates = []
         page = 1
         while page <= args.max_commit_pages:
@@ -576,8 +582,17 @@ def main():
             "forks": sum(1 for e in out_repos if e["fork"]),
             "archived": sum(1 for e in out_repos if e["archived"]),
             "owned": sum(1 for e in out_repos if e["is_mine"]),
+            # Les depots dont je suis proprietaire : c'est ce nombre-la que
+            # GitHub affiche sur le profil. "repos" compte plus large, car la
+            # collecte ratisse aussi les depots ou je ne suis que contributeur
+            # ou membre de l'organisation — leurs commits sont bien les miens.
+            "owned_public": sum(1 for e in out_repos
+                                if e["is_mine"] and not e["private"]),
+            "owned_private": sum(1 for e in out_repos
+                                 if e["is_mine"] and e["private"]),
             "in_orgs": sum(1 for e in out_repos if e["owner_is_org"]),
             "my_commits": sum(e.get("my_commits", 0) for e in out_repos),
+            "pull_requests": sum(e.get("pull_requests", 0) for e in out_repos),
             "stars_received": sum(e.get("stars", 0) for e in out_repos),
             "files_indexed": sum(e.get("file_count", 0) for e in out_repos),
             "loc_written": round(sum(loc_written.values())),

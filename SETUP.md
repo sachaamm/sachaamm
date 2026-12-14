@@ -12,6 +12,7 @@ of which 171 are private — a very different picture.
 scripts/collect.py        GitHub API  →  data/github-profile.json  (anonymised, gitignored)
 scripts/collect_claude.py ~/.claude   →  data/claude-code.json     (anonymised, COMMITTED)
 scripts/render_cards.py   both JSONs  →  assets/*.svg              (12 files: 6 cards × light/dark)
+scripts/render_repo_list.py  github-profile.json → README.md       (repo list between REPO-LIST markers)
 .github/workflows/update-stats.yml    runs collect.py + render, weekly, and commits the SVGs
 ```
 

@@ -8,6 +8,7 @@ BASE = {
     "schema": "github-profile/1.2",
     "account": {"login": "sachaamm", "years_on_github": 11.4},
     "totals": {"repos": 2, "private": 1, "public": 1, "my_commits": 100,
+               "owned": 2, "owned_public": 1, "owned_private": 1,
                "files_indexed": 1000, "loc_written": 1000, "loc_vendored": 0,
                "churn_additions": 0, "churn_deletions": 0},
     "language_bytes": {"C#": 1000, "TypeScript": 1000},
@@ -26,9 +27,11 @@ def repo(rid, private, written):
             "markers": [], "dependencies": [], "file_count": 10}
 
 
-def render(repos):
+def render(repos, totals=None):
     fd, path = tempfile.mkstemp(suffix=".json")
     payload = dict(BASE, repos=repos)
+    if totals:
+        payload["totals"] = dict(BASE["totals"], **totals)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(payload, f)
     os.environ["PROFILE_DATA"] = path
@@ -79,6 +82,34 @@ class TestVisibilitySplit(unittest.TestCase):
     def test_all_private_does_not_divide_by_zero(self):
         _, _, svg = render([repo("moi/prive", True, 500)])
         self.assertIn("private 500 · 100%", svg)
+
+
+class TestRepositoryCount(unittest.TestCase):
+    """Le compteur annonce les depots possedes, pas les depots scannes.
+
+    La collecte ratisse plus large que le profil : elle prend aussi les depots
+    ou je ne suis que contributeur ou membre de l'organisation. Afficher ce
+    total-la donnait un chiffre qu'aucun lecteur ne pouvait recouper avec la
+    page GitHub — 233 la ou le profil annonce 222.
+    """
+
+    TOTALS = {"repos": 233, "public": 58, "private": 175,
+              "owned": 222, "owned_public": 55, "owned_private": 167}
+
+    def setUp(self):
+        _, _, self.svg = render([repo("moi/prive", True, 700),
+                                 repo("moi/public", False, 300)],
+                                totals=self.TOTALS)
+
+    def test_the_headline_number_is_the_owned_count(self):
+        self.assertIn("222 repositories", self.svg)
+        self.assertNotIn("233 repositories", self.svg)
+
+    def test_the_visibility_split_is_owned_too_and_adds_up(self):
+        self.assertIn("55 public", self.svg)
+        self.assertIn("167 private", self.svg)
+        self.assertNotIn("58 public", self.svg)
+        self.assertNotIn("175 private", self.svg)
 
 
 if __name__ == "__main__":

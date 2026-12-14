@@ -8,6 +8,7 @@ FIXTURE = {
     "schema": "github-profile/1.2",
     "account": {"login": "sachaamm", "years_on_github": 11.6},
     "totals": {"repos": 2, "private": 1, "public": 1, "my_commits": 748,
+               "owned": 2, "owned_public": 1, "owned_private": 1,
                "files_indexed": 40000, "loc_written": 3760000, "loc_vendored": 1710000,
                "churn_additions": 91938973, "churn_deletions": 41275746},
     "language_bytes": {"C#": 53700000, "TypeScript": 15600000},

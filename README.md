@@ -83,6 +83,9 @@
   <img alt="Top repositories: commits authored, lines added and lines deleted per repository" src="assets/repos-light.svg" width="840">
 </picture>
 
+<!-- REPO-LIST:START -->
+<!-- REPO-LIST:END -->
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/agentic-dark.svg">
   <img alt="AI and agentic tooling: CLAUDE.md, AGENTS.md and .mcp.json committed across repositories" src="assets/agentic-light.svg" width="840">

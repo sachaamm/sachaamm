@@ -232,3 +232,66 @@ def domain_of(lang, unity=False):
     if lang in ("C#", "ASP.NET"):
         return "gfx" if unity else "net"
     return "other"
+
+
+# ---------------------------------------------------------------- nature
+LLM_DEPS = {"openai", "@anthropic-ai/sdk", "anthropic", "langchain",
+            "@langchain/core", "@modelcontextprotocol/sdk", "mcp"}
+
+
+def repo_kind(r):
+    """Ce qu'est un depot, en quelques mots volontairement vagues.
+
+    Deduit du seul stack detecte (marqueurs, langages, dependances), jamais
+    du README ni de la description : un depot prive se laisse ainsi resumer
+    sans que rien de ce qu'il contient ne sorte. "Angular + .NET web app"
+    dit le metier, pas le client.
+    """
+    m = set(r.get("markers") or [])
+    langs = r.get("languages") or {}
+    deps = set(r.get("dependencies") or [])
+    has = lambda *ls: any(langs.get(l) for l in ls)
+
+    if repo_is_unity(langs) or (has("C#") and "ShaderLab" in langs):
+        kind = "Unity game project"
+    elif m & {"React Native", "React Native/Expo", "Capacitor", "Ionic"}:
+        kind = "Mobile app"
+    elif "Flutter/Dart" in m:
+        kind = "Flutter mobile app"
+    elif m & {"Angular", "Angular (legacy CLI)"}:
+        kind = "Angular + .NET web app" if has("C#") else (
+               "Angular + NestJS app" if "@nestjs/core" in deps else "Angular front-end")
+    elif "Next.js" in m:
+        kind = "Next.js web app"
+    elif "Nuxt" in m or has("Vue"):
+        kind = "Vue / Nuxt web app"
+    elif "@nestjs/core" in deps:
+        kind = "NestJS backend"
+    elif has("C#", "ASP.NET", "Blazor"):
+        kind = ".NET application"
+    elif m & {"Laravel", "Symfony"} or has("PHP"):
+        kind = "PHP web app"
+    elif has("Python") or m & {"Python", "Python (modern)", "Django"}:
+        kind = "Python tooling"
+    elif has("Rust"):
+        kind = "Rust project"
+    elif has("Go"):
+        kind = "Go project"
+    elif has("Java", "Kotlin"):
+        kind = "JVM project"
+    elif has("C++", "C", "Processing", "GLSL", "HLSL"):
+        kind = "Graphics / native code"
+    elif has("TypeScript", "JavaScript"):
+        kind = "Node.js / TypeScript project"
+    elif has("HTML", "CSS", "SCSS"):
+        kind = "Static website"
+    elif has("Shell", "PowerShell"):
+        kind = "Scripts"
+    elif r.get("primary_language"):
+        kind = "%s project" % r["primary_language"]
+    else:
+        return "\u2014"
+
+    if deps & LLM_DEPS or m & {"MCP servers"}:
+        kind += " \u00b7 LLM integration"
+    return kind
